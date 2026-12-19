@@ -8,18 +8,6 @@ import streamlit as st
 
 
 # =========================================================
-# OPTIONAL BACKEND
-# =========================================================
-
-calculate_roof_capacity = None
-
-try:
-    from backend.map import calculate_roof_capacity
-except ImportError:
-    pass
-
-
-# =========================================================
 # PAGE CONFIGURATION
 # =========================================================
 
@@ -35,12 +23,6 @@ ss = st.session_state
 BTN_FULL = (
     {"width": "stretch"}
     if "width" in inspect.signature(st.button).parameters
-    else {"use_container_width": True}
-)
-
-IMG_FULL = (
-    {"width": "stretch"}
-    if "width" in inspect.signature(st.image).parameters
     else {"use_container_width": True}
 )
 
@@ -237,14 +219,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     font-size: 0.85rem;
     font-weight: 700;
     margin-bottom: 10px;
-}
-
-.tip-list {
-    margin: 0;
-    padding-left: 1.1rem;
-    color: var(--muted);
-    line-height: 1.9;
-    font-size: 0.94rem;
 }
 
 /* Home hero */
@@ -495,7 +469,6 @@ hr {
 ss.setdefault("page", "Home")
 ss.setdefault("site_info", {})
 ss.setdefault("customer_name", ss["site_info"].get("customer_name", ""))
-ss.setdefault("roof_details", {})
 ss.setdefault("cost_requirements", {})
 
 
@@ -506,14 +479,12 @@ ss.setdefault("cost_requirements", {})
 PAGES = [
     "Home",
     "Site Assessment",
-    "Roof Analysis",
     "Solar Prediction",
     "Cost Estimation",
 ]
 
 WORKFLOW = [
     ("Site assessment", "Select your property location and provide electricity details."),
-    ("Roof analysis", "Review roof characteristics and available installation space."),
     ("Solar prediction", "View expected solar generation, savings and system performance."),
     ("Cost estimation", "Prepare an equipment and installation budget."),
 ]
@@ -523,7 +494,6 @@ PROPERTY_TO_INSTALLATION = {
     "Commercial": "Commercial",
     "Industrial": "Industrial",
 }
-
 
 # Illustrative rates only. Replace with verified supplier pricing.
 PANEL_RATES = {
@@ -552,16 +522,14 @@ def navigate(target):
 def reset_data():
     ss["site_info"] = {}
     ss["customer_name"] = ""
-    ss["roof_details"] = {}
     ss["cost_requirements"] = {}
 
 
 def workflow_progress():
     return {
         1: bool(ss["site_info"]),
-        2: bool(ss["roof_details"]),
-        3: bool(ss.get("prediction_viewed", False)),
-        4: bool(ss["cost_requirements"]),
+        2: bool(ss.get("prediction_viewed", False)),
+        3: bool(ss["cost_requirements"]),
     }
 
 
@@ -743,12 +711,11 @@ _done = workflow_progress()
 
 _status_rows = [
     ("Site assessment", _done[1], "Saved" if _done[1] else "Not started"),
-    ("Roof analysis", _done[2], "Saved" if _done[2] else "Not started"),
-    ("Solar prediction", False, "Demo / model pending"),
+    ("Solar prediction", _done[2], "Viewed" if _done[2] else "Model pending"),
     (
         "Cost estimate",
-        _done[4],
-        "Saved" if _done[4] else "Not started",
+        _done[3],
+        "Saved" if _done[3] else "Not started",
     ),
 ]
 
@@ -789,8 +756,8 @@ if page == "Home":
                 "Plan your solar installation with confidence."
                 "</div>"
                 '<div class="hero-text">'
-                "Assess your property, review your roof, predict solar "
-                "generation and estimate installation costs — all in one place."
+                "Assess your property, explore solar generation "
+                "and estimate installation costs — all in one place."
                 "</div>",
                 unsafe_allow_html=True,
             )
@@ -827,7 +794,7 @@ if page == "Home":
                 "<ul>"
                 "<li>Your property address</li>"
                 "<li>A recent electricity bill</li>"
-                "<li>Your roof details</li>"
+                "<li>Your average monthly consumption</li>"
                 "<li>Your preferred solar system size (optional)</li>"
                 "</ul>",
                 unsafe_allow_html=True,
@@ -837,10 +804,10 @@ if page == "Home":
 
     section_heading(
         "How it works",
-        "Four connected stages of solar planning.",
+        "Three connected stages of solar planning.",
     )
 
-    columns = st.columns(4)
+    columns = st.columns(3)
 
     for number, (column, (label, description)) in enumerate(
         zip(columns, WORKFLOW),
@@ -870,17 +837,17 @@ if page == "Home":
         )
 
     with col2:
-        st.markdown("**Roof assessment**")
+        st.markdown("**Solar production insights**")
         st.write(
-            "Record roof characteristics and prepare for available-area "
-            "and shading analysis."
+            "Explore illustrative solar generation and potential "
+            "electricity savings."
         )
 
     with col3:
-        st.markdown("**Production and cost insights**")
+        st.markdown("**Cost estimation**")
         st.write(
-            "Review illustrative solar production and prepare "
-            "an equipment-based installation estimate."
+            "Prepare an equipment-based installation estimate "
+            "for your selected solar system."
         )
 
 
@@ -1093,218 +1060,8 @@ elif page == "Site Assessment":
 
     nav_row(
         back="Home",
-        forward="Roof Analysis",
-        forward_disabled=not ss["site_info"],
-    )
-
-
-# =========================================================
-# ROOF ANALYSIS
-# =========================================================
-
-elif page == "Roof Analysis":
-
-    page_header(
-        "Roof Analysis",
-        "Record your roof characteristics and prepare for solar capacity assessment.",
-        step=2,
-    )
-
-    section_heading(
-        "Property overview",
-        "Information from your site assessment.",
-    )
-
-    property_overview(ss["site_info"])
-
-    st.write("")
-
-    saved_roof = ss["roof_details"]
-
-    section_heading(
-        "Roof information",
-        "Provide basic details about the roof.",
-    )
-
-    with st.container(border=True):
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-
-            roof_type_options = [
-                "Flat",
-                "Sloped",
-                "Metal",
-                "Concrete",
-                "Other",
-            ]
-
-            saved_roof_type = saved_roof.get("roof_type", "Flat")
-
-            roof_type = st.selectbox(
-                "Roof type",
-                roof_type_options,
-                index=roof_type_options.index(saved_roof_type)
-                if saved_roof_type in roof_type_options else 0,
-                key="roof_type",
-            )
-
-            shading_options = [
-                "Low shading",
-                "Moderate shading",
-                "High shading",
-            ]
-
-            saved_shading = saved_roof.get("shading", "Moderate shading")
-
-            shading = st.selectbox(
-                "Estimated shading",
-                shading_options,
-                index=shading_options.index(saved_shading)
-                if saved_shading in shading_options else 1,
-                key="roof_shading",
-            )
-
-        with col2:
-
-            obstacle_options = [
-                "No major obstacles",
-                "Water tanks",
-                "Vents or chimneys",
-                "Nearby trees",
-                "Multiple obstacles",
-            ]
-
-            saved_obstacles = saved_roof.get(
-                "obstacles",
-                "No major obstacles",
-            )
-
-            obstacles = st.selectbox(
-                "Roof obstacles",
-                obstacle_options,
-                index=obstacle_options.index(saved_obstacles)
-                if saved_obstacles in obstacle_options else 0,
-                key="roof_obstacles",
-            )
-
-            panel_options = [
-                "Monocrystalline",
-                "Polycrystalline",
-                "TOPCon",
-            ]
-
-            saved_panel = saved_roof.get(
-                "panel_type",
-                "Monocrystalline",
-            )
-
-            panel_type = st.selectbox(
-                "Preferred solar panel",
-                panel_options,
-                index=panel_options.index(saved_panel)
-                if saved_panel in panel_options else 0,
-                key="roof_panel",
-            )
-
-    st.write("")
-
-    section_heading(
-        "Map and roof boundary",
-        "Google Maps displays the property location. Roof boundary drawing and coordinate extraction require a separate map integration.",
-    )
-
-    with st.container(border=True):
-
-        site_info = ss["site_info"]
-
-        if site_info.get("address") and site_info.get("city"):
-
-            show_google_map(
-                site_info["address"],
-                site_info["city"],
-            )
-
-        else:
-
-            placeholder(
-                "Property location unavailable",
-                "Complete Site Assessment first.",
-            )
-
-        st.markdown(
-            badge("Roof boundary integration pending", "pending"),
-            unsafe_allow_html=True,
-        )
-
-        st.caption(
-            "The current Google Maps display does not capture polygon coordinates. "
-            "The roof-capacity backend function needs those coordinates."
-        )
-
-    st.write("")
-
-    section_heading(
-        "Planned roof assessment",
-        "These checks can be connected to the backend module.",
-    )
-
-    with st.container(border=True):
-
-        col1, col2 = st.columns(2)
-
-        planned_checks = [
-            "Available roof area",
-            "Usable installation area",
-            "Maximum panel quantity",
-            "Maximum solar capacity",
-        ]
-
-        for index, check in enumerate(planned_checks):
-
-            with (col1 if index % 2 == 0 else col2):
-
-                st.markdown(
-                    f"{check} &nbsp; {badge('Backend pending', 'pending')}",
-                    unsafe_allow_html=True,
-                )
-
-        if calculate_roof_capacity is None:
-
-            st.caption(
-                "Roof capacity calculation module is not currently connected."
-            )
-
-        else:
-
-            st.caption(
-                "Roof capacity calculation function detected. "
-                "Polygon coordinates are still required to run it."
-            )
-
-    st.write("")
-
-    if st.button(
-        "Save roof details",
-        type="primary",
-        key="save_roof",
-        **BTN_FULL,
-    ):
-
-        ss["roof_details"] = {
-            "roof_type": roof_type,
-            "shading": shading,
-            "obstacles": obstacles,
-            "panel_type": panel_type,
-        }
-
-        st.success("Roof details saved successfully.")
-
-    nav_row(
-        back="Site Assessment",
         forward="Solar Prediction",
-        forward_disabled=not ss["roof_details"],
+        forward_disabled=not ss["site_info"],
     )
 
 
@@ -1317,7 +1074,7 @@ elif page == "Solar Prediction":
     page_header(
         "Solar Prediction",
         "Explore expected solar production and potential electricity savings.",
-        step=3,
+        step=2,
     )
 
     site_info = ss["site_info"]
@@ -1483,9 +1240,12 @@ elif page == "Solar Prediction":
                 "to recover the initial installation investment."
             )
 
+    ss["prediction_viewed"] = True
+
     nav_row(
-        back="Roof Analysis",
+        back="Site Assessment",
         forward="Cost Estimation",
+        forward_disabled=not ss["site_info"],
     )
 
 
@@ -1498,7 +1258,7 @@ elif page == "Cost Estimation":
     page_header(
         "Cost Estimation",
         "Configure your solar system and prepare an installation budget.",
-        step=4,
+        step=3,
     )
 
     site_info = ss["site_info"]
@@ -1608,7 +1368,10 @@ elif page == "Cost Estimation":
     panel_rate = PANEL_RATES[panel_type]
     inverter_rate = INVERTER_RATES[inverter_type]
 
-    estimated_panels = max(1, round(capacity * 1000 / 550)) if capacity > 0 else 0
+    estimated_panels = (
+        max(1, round(capacity * 1000 / 550))
+        if capacity > 0 else 0
+    )
 
     equipment_cost = (
         estimated_panels * panel_rate
