@@ -1,5 +1,9 @@
-import inspect
 
+import inspect
+from urllib.parse import quote_plus
+
+import pandas as pd
+import plotly.express as px
 import streamlit as st
 
 
@@ -16,13 +20,12 @@ st.set_page_config(
 
 ss = st.session_state
 
-# `use_container_width` was replaced by `width="stretch"` in newer Streamlit
-# versions. Detect which one is available so the app runs on both.
 BTN_FULL = (
     {"width": "stretch"}
     if "width" in inspect.signature(st.button).parameters
     else {"use_container_width": True}
 )
+
 IMG_FULL = (
     {"width": "stretch"}
     if "width" in inspect.signature(st.image).parameters
@@ -46,7 +49,6 @@ st.markdown(
     --emerald: #15966A;
     --emerald-dark: #117C57;
     --amber: #F2B544;
-    --amber-dark: #E0A02B;
     --bg: #F5F8F6;
     --surface: #FFFFFF;
     --soft: #EAF3EE;
@@ -54,8 +56,6 @@ st.markdown(
     --ink: #263B35;
     --muted: #5B6C64;
 }
-
-/* ---------- Base ---------- */
 
 .stApp {
     background-color: var(--bg);
@@ -74,7 +74,6 @@ st.markdown(
     padding-bottom: 3rem;
 }
 
-/* Hide default Streamlit chrome that makes the app look like a prototype */
 #MainMenu, footer, .stDeployButton {
     visibility: hidden;
 }
@@ -83,14 +82,11 @@ header[data-testid="stHeader"] {
     background-color: transparent;
 }
 
-/* ---------- Typography ---------- */
-
 h1 {
     color: var(--forest) !important;
     font-size: 2.2rem !important;
     font-weight: 800 !important;
     letter-spacing: -0.6px;
-    line-height: 1.2 !important;
 }
 
 h2 {
@@ -122,15 +118,11 @@ h3 {
     margin-top: -6px;
 }
 
-/* ---------- Containers ---------- */
-
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
-
-/* ---------- Workflow stepper ---------- */
 
 .stepper {
     display: flex;
@@ -167,21 +159,19 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 
 .step-done .step-marker {
     background: var(--emerald);
-    color: #FFFFFF;
+    color: white;
 }
 
 .step-active {
     border-color: var(--forest);
     color: var(--forest);
-    box-shadow: 0 0 0 3px rgba(21, 150, 106, 0.14);
+    box-shadow: 0 0 0 3px rgba(21,150,106,0.14);
 }
 
 .step-active .step-marker {
     background: var(--forest);
-    color: #FFFFFF;
+    color: white;
 }
-
-/* ---------- Status badges and placeholders ---------- */
 
 .badge {
     display: inline-block;
@@ -225,7 +215,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     height: 30px;
     border-radius: 50%;
     background: var(--forest);
-    color: #FFFFFF;
+    color: white;
     font-size: 0.85rem;
     font-weight: 700;
     margin-bottom: 10px;
@@ -239,8 +229,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     font-size: 0.94rem;
 }
 
-/* ---------- Home hero ---------- */
-
 .st-key-hero {
     background-color: var(--forest);
     border-radius: 16px;
@@ -248,11 +236,10 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 
 .st-key-hero .hero-title {
-    color: #FFFFFF;
+    color: white;
     font-size: 2.5rem;
     font-weight: 800;
     line-height: 1.15;
-    letter-spacing: -0.8px;
     margin-bottom: 0.9rem;
 }
 
@@ -265,7 +252,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 
 .st-key-hero .ready-title {
-    color: #FFFFFF;
+    color: white;
     font-weight: 700;
     margin-bottom: 0.4rem;
 }
@@ -274,7 +261,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     color: #C9DDD3;
     padding-left: 1.1rem;
     line-height: 1.9;
-    margin: 0;
 }
 
 .st-key-hero .stButton > button {
@@ -282,17 +268,10 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     border-color: var(--amber);
 }
 
-.st-key-hero .stButton > button:hover {
-    background-color: var(--amber-dark);
-    border-color: var(--amber-dark);
-}
-
 .st-key-hero .stButton > button p {
     color: var(--forest) !important;
     font-weight: 700;
 }
-
-/* ---------- Sidebar ---------- */
 
 section[data-testid="stSidebar"] {
     background-color: var(--forest);
@@ -325,7 +304,6 @@ section[data-testid="stSidebar"] .brand-mark {
 section[data-testid="stSidebar"] .brand-name {
     font-size: 1.25rem;
     font-weight: 800;
-    line-height: 1.1;
 }
 
 section[data-testid="stSidebar"] .brand-tag {
@@ -348,7 +326,6 @@ section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="rad
     font-size: 0.95rem;
 }
 
-/* Hide the radio dot so the radio group reads as navigation */
 section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {
     display: none;
 }
@@ -392,12 +369,6 @@ section[data-testid="stSidebar"] .stButton > button {
     border: 1px solid #3D6A5B;
 }
 
-section[data-testid="stSidebar"] .stButton > button:hover {
-    background: var(--forest-light);
-}
-
-/* ---------- Metrics ---------- */
-
 [data-testid="stMetric"] {
     background-color: #F1F7F3;
     border: 1px solid var(--line);
@@ -416,20 +387,17 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     font-size: 1.6rem;
 }
 
-/* ---------- Buttons ---------- */
-
 .stButton > button {
     border-radius: 8px;
     min-height: 44px;
     font-weight: 600;
     border: 1px solid #D5E2DA;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .stButton > button[kind="primary"] {
     background-color: var(--emerald);
     border-color: var(--emerald);
-    color: #FFFFFF;
+    color: white;
 }
 
 .stButton > button[kind="primary"]:hover {
@@ -437,17 +405,10 @@ section[data-testid="stSidebar"] .stButton > button:hover {
     border-color: var(--emerald-dark);
 }
 
-.stButton > button:focus-visible {
-    outline: 3px solid rgba(21, 150, 106, 0.35);
-    outline-offset: 2px;
-}
-
-/* ---------- Form inputs ---------- */
-
 div[data-baseweb="input"],
 div[data-baseweb="base-input"],
 div[data-baseweb="select"] > div {
-    background-color: #FFFFFF !important;
+    background-color: white !important;
     border-radius: 8px;
 }
 
@@ -488,6 +449,7 @@ hr {
 ss.setdefault("page", "Home")
 ss.setdefault("site_info", {})
 ss.setdefault("roof_images", [])
+ss.setdefault("roof_results", {})
 ss.setdefault("cost_requirements", {})
 
 
@@ -504,10 +466,10 @@ PAGES = [
 ]
 
 WORKFLOW = [
-    ("Site assessment", "Add your location, property type and monthly electricity use."),
-    ("Roof analysis", "Upload photos of your roof so the available space can be reviewed."),
-    ("Solar prediction", "See expected monthly generation, savings and payback time."),
-    ("Cost estimation", "Choose your equipment and installation type to prepare a budget."),
+    ("Site assessment", "Location and electricity consumption"),
+    ("Roof analysis", "Roof space and shading"),
+    ("Solar prediction", "Generation and savings"),
+    ("Cost estimation", "Equipment and quotation"),
 ]
 
 PROPERTY_TO_INSTALLATION = {
@@ -522,13 +484,13 @@ PROPERTY_TO_INSTALLATION = {
 # =========================================================
 
 def navigate(target):
-    """Used as an on_click callback so it can safely change the sidebar radio."""
     ss["page"] = target
 
 
 def reset_data():
     ss["site_info"] = {}
     ss["roof_images"] = []
+    ss["roof_results"] = {}
     ss["cost_requirements"] = {}
 
 
@@ -536,7 +498,7 @@ def workflow_progress():
     return {
         1: bool(ss["site_info"]),
         2: bool(ss["roof_images"]),
-        3: False,  # becomes True once the prediction model is connected
+        3: bool(ss["site_info"]),
         4: bool(ss["cost_requirements"]),
     }
 
@@ -547,8 +509,10 @@ def stepper(current):
 
     for number, (label, _) in enumerate(WORKFLOW, start=1):
         classes = ["step"]
+
         if number == current:
             classes.append("step-active")
+
         if done[number]:
             classes.append("step-done")
 
@@ -567,18 +531,15 @@ def stepper(current):
 
 def page_header(title, description, step):
     st.title(title)
-
     st.markdown(
         f'<p class="page-description">{description}</p>',
         unsafe_allow_html=True,
     )
-
     stepper(step)
 
 
 def section_heading(title, description=None):
     st.subheader(title)
-
     if description:
         st.caption(description)
 
@@ -593,8 +554,26 @@ def placeholder(title, text):
         f'<div class="placeholder">'
         f'<div class="placeholder-title">{title}</div>'
         f'<div class="placeholder-text">{text}</div>'
-        f"</div>",
+        f'</div>',
         unsafe_allow_html=True,
+    )
+
+
+def show_google_map(address, city):
+    search_location = f"{address}, {city}".strip(", ")
+    encoded_location = quote_plus(search_location)
+
+    map_url = (
+        "https://maps.google.com/maps"
+        f"?q={encoded_location}&t=&z=15&ie=UTF8&iwloc=&output=embed"
+    )
+
+    components_url = map_url
+
+    st.components.v1.iframe(
+        src=components_url,
+        height=450,
+        scrolling=False,
     )
 
 
@@ -603,20 +582,28 @@ def property_overview(site_info):
         if site_info:
             col1, col2, col3, col4 = st.columns(4)
 
-            col1.metric("Location", site_info.get("city", "Not provided"))
-            col2.metric("Property type", site_info.get("property_type", "Not provided"))
+            col1.metric(
+                "Location",
+                site_info.get("city", "Not provided"),
+            )
+
+            col2.metric(
+                "Property type",
+                site_info.get("property_type", "Not provided"),
+            )
+
             col3.metric(
                 "Monthly usage",
                 f'{site_info.get("monthly_units", 0):,} units',
             )
+
             col4.metric(
                 "Monthly bill",
                 f'Rs. {site_info.get("monthly_bill", 0):,}',
             )
         else:
             st.info(
-                "No property details yet. Complete the Site Assessment "
-                "to see them here."
+                "No property details yet. Complete the Site Assessment first."
             )
             st.button(
                 "Go to Site Assessment",
@@ -648,10 +635,35 @@ def nav_row(back=None, forward=None, forward_disabled=False):
                 f"Continue to {forward}",
                 on_click=navigate,
                 args=(forward,),
-                key=f"next_{forward}",
                 disabled=forward_disabled,
+                key=f"next_{forward}",
                 **BTN_FULL,
             )
+
+
+def demo_capacity(monthly_units):
+    """
+    Illustrative frontend calculation only.
+    Assumes approximately 120 kWh monthly production per installed kW.
+    Replace with the project's approved calculation/model.
+    """
+    if monthly_units <= 0:
+        return 0.0
+
+    return round(monthly_units / 120, 2)
+
+
+def get_recommended_capacity():
+    site = ss["site_info"]
+    roof = ss["roof_results"]
+
+    if roof.get("refined_capacity"):
+        return float(roof["refined_capacity"])
+
+    if site.get("minimum_capacity"):
+        return float(site["minimum_capacity"])
+
+    return 0.0
 
 
 # =========================================================
@@ -678,16 +690,36 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.write("")
-st.sidebar.markdown('<div class="side-heading">Your progress</div>', unsafe_allow_html=True)
+
+st.sidebar.markdown(
+    '<div class="side-heading">Your progress</div>',
+    unsafe_allow_html=True,
+)
 
 _done = workflow_progress()
-_roof_count = len(ss["roof_images"])
 
 _status_rows = [
-    ("Site assessment", _done[1], "Saved" if _done[1] else "Not started"),
-    ("Roof images", _done[2], f"{_roof_count} saved" if _roof_count else "Not started"),
-    ("Solar prediction", False, "Awaiting model"),
-    ("Cost estimate", _done[4], "Saved" if _done[4] else "Not started"),
+    (
+        "Site assessment",
+        _done[1],
+        "Saved" if _done[1] else "Not started",
+    ),
+    (
+        "Roof images",
+        _done[2],
+        f'{len(ss["roof_images"])} saved'
+        if _done[2] else "Not started",
+    ),
+    (
+        "Solar prediction",
+        _done[3],
+        "Ready for model" if _done[3] else "Awaiting input",
+    ),
+    (
+        "Cost estimate",
+        _done[4],
+        "Saved" if _done[4] else "Not started",
+    ),
 ]
 
 st.sidebar.markdown(
@@ -701,6 +733,7 @@ st.sidebar.markdown(
 )
 
 st.sidebar.write("")
+
 st.sidebar.button(
     "Clear saved data",
     on_click=reset_data,
@@ -720,10 +753,13 @@ if page == "Home":
 
         with col1:
             st.markdown(
-                '<div class="hero-title">Plan your solar installation with confidence.</div>'
-                '<div class="hero-text">Work through four short steps covering your '
-                "property, your roof, expected output and costs. Everything stays "
-                "in one place, so you can decide what to install.</div>",
+                '<div class="hero-title">'
+                "Plan your solar installation with confidence."
+                "</div>"
+                '<div class="hero-text">'
+                "Assess your property, review your roof, predict solar "
+                "generation and estimate installation costs — all in one place."
+                "</div>",
                 unsafe_allow_html=True,
             )
 
@@ -739,9 +775,10 @@ if page == "Home":
             st.markdown(
                 '<div class="ready-title">Have these ready</div>'
                 "<ul>"
+                "<li>Your property address</li>"
                 "<li>A recent electricity bill</li>"
-                "<li>Photos of your roof from a few angles</li>"
-                "<li>The system size you have in mind (optional)</li>"
+                "<li>Photos of your roof</li>"
+                "<li>Your preferred solar system size (optional)</li>"
                 "</ul>",
                 unsafe_allow_html=True,
             )
@@ -750,12 +787,15 @@ if page == "Home":
 
     section_heading(
         "How it works",
-        "Four steps, in order. You can return to any of them later.",
+        "Four connected stages of solar planning.",
     )
 
     columns = st.columns(4)
 
-    for number, (column, (label, text)) in enumerate(zip(columns, WORKFLOW), start=1):
+    for number, (column, (label, description)) in enumerate(
+        zip(columns, WORKFLOW),
+        start=1,
+    ):
         with column:
             with st.container(border=True):
                 st.markdown(
@@ -763,7 +803,7 @@ if page == "Home":
                     unsafe_allow_html=True,
                 )
                 st.subheader(label)
-                st.write(text)
+                st.write(description)
 
     st.write("")
 
@@ -772,44 +812,48 @@ if page == "Home":
     col1, col2, col3 = st.columns(3, gap="large")
 
     with col1:
-        st.markdown("**One place for your details**")
+        st.markdown("**Location-based planning**")
         st.write(
-            "Keep property information and electricity usage together "
-            "instead of spread across notes and messages."
+            "Use your property location and electricity consumption "
+            "as the starting point for solar assessment."
         )
 
     with col2:
-        st.markdown("**A clear view of your roof**")
+        st.markdown("**AI-assisted roof assessment**")
         st.write(
-            "Roof photos are collected up front so installers and "
-            "analysis tools work from the same material."
+            "Provide roof photographs to support available-area "
+            "and shading analysis."
         )
 
     with col3:
-        st.markdown("**Budget before you commit**")
+        st.markdown("**Production and cost insights**")
         st.write(
-            "Define the equipment you want and prepare a cost "
-            "estimate before speaking to installers."
+            "Review expected solar production and prepare "
+            "an equipment-based installation estimate."
         )
 
 
 # =========================================================
-# SITE ASSESSMENT
+# TASK 1 — SITE ASSESSMENT
 # =========================================================
 
 elif page == "Site Assessment":
 
     page_header(
         "Site Assessment",
-        "Tell us where the system will be installed and how much electricity you use.",
+        "Select your property location and provide electricity consumption details.",
         step=1,
     )
 
     saved_info = ss["site_info"]
 
-    section_heading("Property", "The location the solar system will serve.")
+    section_heading(
+        "Property details",
+        "Enter the location where the solar system will be installed.",
+    )
 
     with st.container(border=True):
+
         col1, col2 = st.columns(2)
 
         with col1:
@@ -817,15 +861,25 @@ elif page == "Site Assessment":
                 "City",
                 value=saved_info.get("city", ""),
                 placeholder="For example, Islamabad",
+                key="site_city",
             )
 
-            property_options = ["House", "Commercial", "Industrial"]
-            saved_property = saved_info.get("property_type", "House")
+            property_options = [
+                "House",
+                "Commercial",
+                "Industrial",
+            ]
+
+            saved_property = saved_info.get(
+                "property_type",
+                "House",
+            )
 
             property_type = st.selectbox(
                 "Property type",
                 property_options,
                 index=property_options.index(saved_property),
+                key="site_property_type",
             )
 
         with col2:
@@ -833,16 +887,43 @@ elif page == "Site Assessment":
                 "Property address",
                 value=saved_info.get("address", ""),
                 placeholder="Street, area or sector",
+                key="site_address",
+            )
+
+            st.caption(
+                "Enter the complete property address for a more accurate map result."
             )
 
     st.write("")
 
     section_heading(
-        "Electricity use",
-        "Use an average month. Your bill shows both figures.",
+        "Installation location",
+        "View your property location on Google Maps.",
     )
 
     with st.container(border=True):
+
+        if address.strip() and city.strip():
+            show_google_map(address, city)
+
+            st.caption(
+                f"Showing Google Maps results for: {address}, {city}"
+            )
+        else:
+            placeholder(
+                "Your property map will appear here",
+                "Enter your city and property address above to display the location.",
+            )
+
+    st.write("")
+
+    section_heading(
+        "Electricity consumption",
+        "Provide your average monthly electricity usage.",
+    )
+
+    with st.container(border=True):
+
         col1, col2 = st.columns(2)
 
         with col1:
@@ -851,6 +932,7 @@ elif page == "Site Assessment":
                 min_value=0,
                 value=int(saved_info.get("monthly_bill", 0)),
                 step=500,
+                key="site_monthly_bill",
             )
 
         with col2:
@@ -859,55 +941,110 @@ elif page == "Site Assessment":
                 min_value=0,
                 value=int(saved_info.get("monthly_units", 0)),
                 step=50,
+                key="site_monthly_units",
             )
 
         if monthly_bill > 0 and monthly_units > 0:
-            st.caption(
-                f"Your average rate is Rs. {monthly_bill / monthly_units:,.1f} per unit."
+            st.info(
+                f"Average electricity rate: "
+                f"Rs. {monthly_bill / monthly_units:,.2f} per unit."
             )
 
     st.write("")
 
     section_heading(
-        "Electricity bill",
-        "Optional. Attach a recent bill for reference (PDF, JPG or PNG).",
+        "Electricity bill upload",
+        "Upload a recent electricity bill for the assessment interface.",
     )
 
     with st.container(border=True):
+
         bill_file = st.file_uploader(
-            "Upload electricity bill",
+            "Upload electricity bill (PDF or image)",
             type=["pdf", "jpg", "jpeg", "png"],
-            label_visibility="collapsed",
+            key="bill_uploader",
         )
 
         if bill_file:
-            st.success(f"Selected: {bill_file.name}")
+            st.success(f"Selected file: {bill_file.name}")
+
+            if bill_file.type == "application/pdf":
+                st.caption("PDF document selected.")
+            else:
+                st.caption("Image document selected.")
+
         elif saved_info.get("bill_filename"):
-            st.caption(f'Previously saved: {saved_info["bill_filename"]}')
+            st.caption(
+                f'Previously saved: {saved_info["bill_filename"]}'
+            )
 
     st.write("")
 
-    if st.button("Save site assessment", type="primary", **BTN_FULL):
+    section_heading(
+        "Site capacity information",
+        "Provide the estimated installation capacity available at your property.",
+    )
+
+    with st.container(border=True):
+
+        available_capacity = st.number_input(
+            "Available installation capacity (kW)",
+            min_value=0.0,
+            max_value=1000.0,
+            value=float(saved_info.get("available_capacity", 10.0)),
+            step=0.5,
+            help="Enter the estimated capacity available at the site. This is a frontend input for demonstration.",
+        )
+
+        st.caption(
+            "In the final system, this value will be informed by site and roof assessment."
+        )
+
+    st.write("")
+
+    if st.button(
+        "Save and assess property",
+        type="primary",
+        **BTN_FULL,
+    ):
+
         problems = []
 
         if not city.strip():
             problems.append("city")
+
         if not address.strip():
             problems.append("property address")
+
         if monthly_bill <= 0:
             problems.append("monthly bill")
+
         if monthly_units <= 0:
             problems.append("monthly consumption")
 
+        if not bill_file and not saved_info.get("bill_filename"):
+            problems.append("electricity bill upload")
+
+        if available_capacity <= 0:
+            problems.append("available installation capacity")
+
         if problems:
-            st.error("Please complete: " + ", ".join(problems) + ".")
+            st.error(
+                "Please complete: " + ", ".join(problems) + "."
+            )
+
         else:
+
+            minimum_capacity = demo_capacity(monthly_units)
+
             ss["site_info"] = {
                 "city": city.strip(),
                 "property_type": property_type,
                 "address": address.strip(),
                 "monthly_bill": monthly_bill,
                 "monthly_units": monthly_units,
+                "available_capacity": available_capacity,
+                "minimum_capacity": minimum_capacity,
                 "bill_filename": (
                     bill_file.name
                     if bill_file
@@ -915,7 +1052,61 @@ elif page == "Site Assessment":
                 ),
             }
 
-            st.success("Site assessment saved. You can continue to roof analysis.")
+            st.success("Site assessment saved successfully.")
+
+    if ss["site_info"]:
+
+        site = ss["site_info"]
+
+        st.write("")
+
+        section_heading(
+            "Site assessment results",
+            "Illustrative frontend results based on the entered information.",
+        )
+
+        with st.container(border=True):
+
+            st.markdown(
+                badge("Demonstration calculation", "pending"),
+                unsafe_allow_html=True,
+            )
+
+            st.write("")
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Minimum viable capacity",
+                f'{site["minimum_capacity"]:.2f} kW',
+            )
+
+            col2.metric(
+                "Available site capacity",
+                f'{site["available_capacity"]:.2f} kW',
+            )
+
+            col3.metric(
+                "Monthly consumption",
+                f'{site["monthly_units"]:,} kWh',
+            )
+
+            if site["available_capacity"] >= site["minimum_capacity"]:
+                st.success(
+                    "The entered site capacity is sufficient for the "
+                    "illustrative minimum capacity estimate."
+                )
+            else:
+                st.warning(
+                    "The entered available capacity is below the "
+                    "illustrative minimum capacity estimate."
+                )
+
+            st.caption(
+                "The minimum capacity uses a simplified demonstration "
+                "assumption of 120 kWh monthly generation per kW. "
+                "It is not an engineering recommendation or an AI result."
+            )
 
     nav_row(
         back="Home",
@@ -925,80 +1116,96 @@ elif page == "Site Assessment":
 
 
 # =========================================================
-# ROOF ANALYSIS
+# TASK 2 — ROOF ANALYSIS
 # =========================================================
 
 elif page == "Roof Analysis":
 
     page_header(
         "Roof Analysis",
-        "Upload photos of your roof so the available space can be reviewed.",
+        "Upload roof photographs to review available space, obstacles and shading.",
         step=2,
     )
 
+    site_info = ss["site_info"]
+
     section_heading(
-        "Property",
-        "Details from your site assessment.",
+        "Property overview",
+        "Information from your site assessment.",
     )
 
-    property_overview(ss["site_info"])
+    property_overview(site_info)
 
     st.write("")
 
     section_heading(
-        "Roof photos",
-        "Add clear photos from several angles. JPG and PNG are supported.",
+        "Upload roof photographs",
+        "Upload multiple clear photographs from different angles.",
     )
 
-    col_main, col_tips = st.columns([1.7, 1], gap="large")
+    col_main, col_tips = st.columns(
+        [1.7, 1],
+        gap="large",
+    )
 
     with col_main:
+
         with st.container(border=True):
+
             uploaded_images = st.file_uploader(
                 "Select roof photos",
                 type=["jpg", "jpeg", "png"],
                 accept_multiple_files=True,
                 key="roof_uploader",
-                label_visibility="collapsed",
             )
 
-            saved_images = ss["roof_images"]
-
             if uploaded_images:
-                gallery = [
-                    {"name": f.name, "data": f.getvalue()} for f in uploaded_images
-                ]
-                is_saved = [g["name"] for g in gallery] == [
-                    s["name"] for s in saved_images
-                ]
-                status = (
-                    f"{len(gallery)} photo(s) saved."
-                    if is_saved
-                    else f"{len(gallery)} photo(s) selected. Not saved yet."
-                )
-            else:
-                gallery = saved_images
-                status = f"{len(gallery)} photo(s) saved." if gallery else ""
 
-            if status:
-                st.caption(status)
+                gallery = [
+                    {
+                        "name": file.name,
+                        "data": file.getvalue(),
+                    }
+                    for file in uploaded_images
+                ]
+
+                st.caption(
+                    f"{len(gallery)} photo(s) selected."
+                )
+
+            else:
+                gallery = ss["roof_images"]
+
+                if gallery:
+                    st.caption(
+                        f'{len(gallery)} saved photo(s).'
+                    )
 
             if gallery:
+
                 preview_columns = st.columns(3)
 
                 for index, image in enumerate(gallery):
                     with preview_columns[index % 3]:
-                        st.image(image["data"], caption=image["name"], **IMG_FULL)
+                        st.image(
+                            image["data"],
+                            caption=image["name"],
+                            **IMG_FULL,
+                        )
 
     with col_tips:
+
         with st.container(border=True):
+
             st.subheader("Photo tips")
+
             st.markdown(
                 '<ul class="tip-list">'
-                "<li>Capture the whole roof surface in each frame</li>"
-                "<li>Include any water tanks, vents or satellite dishes</li>"
-                "<li>Note nearby trees or taller buildings</li>"
-                "<li>Take photos in daylight, away from harsh glare</li>"
+                "<li>Capture the complete roof surface</li>"
+                "<li>Include water tanks and vents</li>"
+                "<li>Include nearby trees and buildings</li>"
+                "<li>Take photos in daylight</li>"
+                "<li>Capture multiple angles</li>"
                 "</ul>",
                 unsafe_allow_html=True,
             )
@@ -1006,52 +1213,220 @@ elif page == "Roof Analysis":
     st.write("")
 
     section_heading(
-        "What the analysis will cover",
-        "These checks are planned for the roof analysis module.",
+        "Roof assessment information",
+        "These fields demonstrate the intended roof-analysis results interface.",
     )
 
     with st.container(border=True):
+
+        st.markdown(
+            badge("Sample assessment inputs", "pending"),
+            unsafe_allow_html=True,
+        )
+
         col1, col2 = st.columns(2)
 
-        planned_checks = [
-            "Available installation space",
-            "Obstacles on the roof",
-            "Shading conditions",
-            "Suggested panel placement",
-        ]
+        with col1:
+            roof_area = st.number_input(
+                "Estimated total roof area (m²)",
+                min_value=0.0,
+                max_value=100000.0,
+                value=float(
+                    ss["roof_results"].get("roof_area", 150.0)
+                ),
+                step=5.0,
+            )
 
-        for index, check in enumerate(planned_checks):
-            with (col1 if index % 2 == 0 else col2):
-                st.markdown(
-                    f"{check} &nbsp; {badge('Coming soon', 'pending')}",
-                    unsafe_allow_html=True,
-                )
+            shading_level = st.selectbox(
+                "Observed shading level",
+                ["Low", "Moderate", "High"],
+                index=["Low", "Moderate", "High"].index(
+                    ss["roof_results"].get("shading", "Moderate")
+                ),
+            )
+
+        with col2:
+            obstacle_level = st.selectbox(
+                "Roof obstacles",
+                ["Few", "Moderate", "Many"],
+                index=["Few", "Moderate", "Many"].index(
+                    ss["roof_results"].get("obstacles", "Moderate")
+                ),
+            )
+
+            roof_type = st.selectbox(
+                "Roof type",
+                [
+                    "Concrete roof",
+                    "Metal roof",
+                    "Tile roof",
+                    "Other",
+                ],
+                index=[
+                    "Concrete roof",
+                    "Metal roof",
+                    "Tile roof",
+                    "Other",
+                ].index(
+                    ss["roof_results"].get(
+                        "roof_type",
+                        "Concrete roof",
+                    )
+                ),
+            )
+
+    st.write("")
+
+    if st.button(
+        "Save roof assessment",
+        type="primary",
+        **BTN_FULL,
+    ):
+
+        if not uploaded_images and not ss["roof_images"]:
+            st.error("Upload at least one roof photo first.")
+
+        elif roof_area <= 0:
+            st.error("Enter a valid roof area.")
+
+        else:
+
+            if uploaded_images:
+                ss["roof_images"] = [
+                    {
+                        "name": file.name,
+                        "data": file.getvalue(),
+                        "type": file.type,
+                    }
+                    for file in uploaded_images
+                ]
+
+            shading_factor = {
+                "Low": 1.0,
+                "Moderate": 0.85,
+                "High": 0.65,
+            }[shading_level]
+
+            obstacle_factor = {
+                "Few": 1.0,
+                "Moderate": 0.85,
+                "Many": 0.70,
+            }[obstacle_level]
+
+            usable_area = (
+                roof_area
+                * 0.75
+                * shading_factor
+                * obstacle_factor
+            )
+
+            area_capacity = usable_area / 5.5
+
+            site_capacity = (
+                float(site_info.get("available_capacity", 0))
+                if site_info else area_capacity
+            )
+
+            refined_capacity = min(
+                area_capacity,
+                site_capacity,
+            )
+
+            ss["roof_results"] = {
+                "roof_area": roof_area,
+                "shading": shading_level,
+                "obstacles": obstacle_level,
+                "roof_type": roof_type,
+                "usable_area": round(usable_area, 2),
+                "refined_capacity": round(refined_capacity, 2),
+            }
+
+            st.success("Roof assessment information saved.")
+
+    if ss["roof_results"]:
+
+        roof = ss["roof_results"]
+
+        st.write("")
+
+        section_heading(
+            "Roof assessment results",
+            "Illustrative results based on the selected assessment inputs.",
+        )
+
+        with st.container(border=True):
+
+            st.markdown(
+                badge("Demonstration assessment", "pending"),
+                unsafe_allow_html=True,
+            )
+
+            st.write("")
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Total roof area",
+                f'{roof["roof_area"]:,.1f} m²',
+            )
+
+            col2.metric(
+                "Estimated usable area",
+                f'{roof["usable_area"]:,.1f} m²',
+            )
+
+            col3.metric(
+                "Refined solar capacity",
+                f'{roof["refined_capacity"]:,.2f} kW',
+            )
+
+            st.write("")
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric("Shading level", roof["shading"])
+            col2.metric("Roof obstacles", roof["obstacles"])
+            col3.metric("Roof type", roof["roof_type"])
+
+            st.caption(
+                "The usable-area and capacity figures are simplified "
+                "demonstration calculations, not AI image-analysis results."
+            )
 
     st.write("")
 
     action_col, clear_col = st.columns([3, 1])
 
     with action_col:
-        if st.button("Save roof photos", type="primary", **BTN_FULL):
-            if not uploaded_images and not ss["roof_images"]:
-                st.error("Upload at least one roof photo first.")
-            else:
-                if uploaded_images:
-                    ss["roof_images"] = [
-                        {
-                            "name": f.name,
-                            "data": f.getvalue(),
-                            "type": f.type,
-                        }
-                        for f in uploaded_images
-                    ]
+        if st.button(
+            "Save roof photos",
+            **BTN_FULL,
+        ):
 
-                st.success("Roof photos saved.")
+            if uploaded_images:
+                ss["roof_images"] = [
+                    {
+                        "name": file.name,
+                        "data": file.getvalue(),
+                        "type": file.type,
+                    }
+                    for file in uploaded_images
+                ]
+                st.success("Roof photos saved successfully.")
+
+            elif ss["roof_images"]:
+                st.success("Previously saved roof photos are available.")
+
+            else:
+                st.error("Upload roof photos first.")
 
     with clear_col:
         st.button(
-            "Remove saved photos",
-            on_click=lambda: ss.update(roof_images=[]),
+            "Remove photos",
+            on_click=lambda: ss.update(
+                roof_images=[],
+                roof_results={},
+            ),
             disabled=not ss["roof_images"],
             key="clear_roof",
             **BTN_FULL,
@@ -1065,57 +1440,214 @@ elif page == "Roof Analysis":
 
 
 # =========================================================
-# SOLAR PREDICTION
+# TASK 3 — SOLAR PREDICTION
 # =========================================================
 
 elif page == "Solar Prediction":
 
     page_header(
         "Solar Prediction",
-        "See how much energy a system could generate and what it could save you.",
+        "Explore expected solar production, electricity savings and system performance.",
         step=3,
     )
 
     site_info = ss["site_info"]
 
-    section_heading("Property", "Details used to produce the prediction.")
-
     property_overview(site_info)
 
     st.write("")
 
-    section_heading("Performance summary")
+    capacity = get_recommended_capacity()
+
+    if capacity <= 0:
+        capacity = 5.0
+
+    # Illustrative generation values, not model predictions.
+    monthly_generation = [
+        105, 115, 130, 140,
+        150, 145, 140, 135,
+        125, 115, 105, 100,
+    ]
+
+    months = [
+        "Jan", "Feb", "Mar", "Apr",
+        "May", "Jun", "Jul", "Aug",
+        "Sep", "Oct", "Nov", "Dec",
+    ]
+
+    generation_values = [
+        round(value * capacity, 2)
+        for value in monthly_generation
+    ]
+
+    average_generation = sum(generation_values) / 12
+
+    monthly_bill = site_info.get("monthly_bill", 0)
+
+    estimated_savings = (
+        monthly_bill * 0.65
+        if monthly_bill
+        else 0
+    )
+
+    estimated_system_cost = capacity * 180000
+
+    estimated_payback = (
+        estimated_system_cost / (estimated_savings * 12)
+        if estimated_savings > 0
+        else 0
+    )
+
+    section_heading(
+        "Solar performance summary",
+        "Illustrative performance figures for the selected system capacity.",
+    )
 
     with st.container(border=True):
+
         st.markdown(
-            badge("Prediction model not connected yet", "pending"),
+            badge("Demonstration data — model not connected", "pending"),
             unsafe_allow_html=True,
         )
+
         st.write("")
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric("Recommended capacity", "—")
-        col2.metric("Monthly generation", "—")
-        col3.metric("Monthly savings", "—")
-        col4.metric("Payback period", "—")
+        col1.metric(
+            "Recommended capacity",
+            f"{capacity:.2f} kW",
+        )
 
-    st.write("")
+        col2.metric(
+            "Average monthly generation",
+            f"{average_generation:,.0f} kWh",
+        )
 
-    section_heading(
-        "Energy generation",
-        "Projected solar production across the year.",
-    )
+        col3.metric(
+            "Estimated monthly savings",
+            f"Rs. {estimated_savings:,.0f}",
+        )
 
-    with st.container(border=True):
-        placeholder(
-            "Monthly generation chart",
-            "This chart will appear once the prediction model is connected.",
+        col4.metric(
+            "Estimated payback",
+            f"{estimated_payback:.1f} years"
+            if estimated_payback > 0
+            else "Not available",
+        )
+
+        st.caption(
+            "These values are illustrative frontend calculations. "
+            "They are not actual AI predictions or financial quotations."
         )
 
     st.write("")
 
-    section_heading("How savings are evaluated")
+    section_heading(
+        "Monthly solar production",
+        "Illustrative monthly energy generation.",
+    )
+
+    production_df = pd.DataFrame({
+        "Month": months,
+        "Generation (kWh)": generation_values,
+    })
+
+    with st.container(border=True):
+
+        monthly_chart = px.bar(
+            production_df,
+            x="Month",
+            y="Generation (kWh)",
+            title="Monthly solar generation",
+            labels={
+                "Month": "Month",
+                "Generation (kWh)": "Energy generation (kWh)",
+            },
+        )
+
+        monthly_chart.update_layout(
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            font_color="#263B35",
+            title_font_color="#123B32",
+            height=400,
+            margin=dict(l=20, r=20, t=60, b=20),
+        )
+
+        monthly_chart.update_traces(
+            marker_color="#15966A",
+            marker_line_width=0,
+        )
+
+        st.plotly_chart(
+            monthly_chart,
+            width="stretch",
+        )
+
+    st.write("")
+
+    section_heading(
+        "Daily generation profile",
+        "Illustrative solar generation throughout a typical day.",
+    )
+
+    daily_hours = list(range(6, 19))
+
+    daily_base = [
+        0.2, 0.7, 1.5, 2.4, 3.2,
+        3.8, 4.0, 3.7, 3.0, 2.2,
+        1.3, 0.6, 0.1,
+    ]
+
+    daily_values = [
+        round(value * capacity / 5, 2)
+        for value in daily_base
+    ]
+
+    daily_data = pd.DataFrame({
+        "Hour": daily_hours,
+        "Generation (kW)": daily_values,
+    })
+
+    with st.container(border=True):
+
+        daily_chart = px.area(
+            daily_data,
+            x="Hour",
+            y="Generation (kW)",
+            title="Daily solar generation profile",
+            labels={
+                "Hour": "Hour of day",
+                "Generation (kW)": "Generation (kW)",
+            },
+        )
+
+        daily_chart.update_layout(
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            font_color="#263B35",
+            title_font_color="#123B32",
+            height=350,
+            margin=dict(l=20, r=20, t=60, b=20),
+        )
+
+        daily_chart.update_traces(
+            line_color="#15966A",
+            fillcolor="rgba(21,150,106,0.20)",
+        )
+
+        st.plotly_chart(
+            daily_chart,
+            width="stretch",
+        )
+
+    st.write("")
+
+    section_heading(
+        "Energy and savings insights",
+        "Understand the main performance indicators.",
+    )
 
     col1, col2 = st.columns(2)
 
@@ -1123,37 +1655,39 @@ elif page == "Solar Prediction":
         with st.container(border=True):
             st.subheader("Electricity bill savings")
             st.write(
-                "The reduction in your monthly bill once part of your "
-                "usage is supplied by the solar system."
+                "Solar generation can reduce the amount of electricity "
+                "purchased from the grid. Actual savings depend on "
+                "consumption, tariffs and system performance."
             )
 
     with col2:
         with st.container(border=True):
             st.subheader("Investment recovery")
             st.write(
-                "The time it takes for your savings to cover the "
-                "upfront installation cost."
+                "The payback estimate compares the initial system cost "
+                "with estimated electricity savings over time."
             )
 
-    nav_row(back="Roof Analysis", forward="Cost Estimation")
+    nav_row(
+        back="Roof Analysis",
+        forward="Cost Estimation",
+    )
 
 
 # =========================================================
-# COST ESTIMATION
+# TASK 4 — COST ESTIMATION
 # =========================================================
 
 elif page == "Cost Estimation":
 
     page_header(
         "Cost Estimation",
-        "Choose your equipment and installation type to prepare a budget.",
+        "Configure your solar system and review an illustrative installation quotation.",
         step=4,
     )
 
     site_info = ss["site_info"]
     saved_cost = ss["cost_requirements"]
-
-    section_heading("Property", "Details this estimate is based on.")
 
     property_overview(site_info)
 
@@ -1161,103 +1695,257 @@ elif page == "Cost Estimation":
 
     section_heading(
         "System configuration",
-        "Select the main requirements for your installation.",
+        "Select the main requirements for your solar installation.",
     )
 
     with st.container(border=True):
+
         col1, col2 = st.columns(2)
 
         with col1:
+
+            recommended = get_recommended_capacity()
+
             capacity = st.number_input(
                 "System capacity (kW)",
                 min_value=0.0,
                 max_value=1000.0,
-                value=float(saved_cost.get("capacity", 0.0)),
+                value=float(
+                    saved_cost.get(
+                        "capacity",
+                        recommended if recommended > 0 else 5.0,
+                    )
+                ),
                 step=0.5,
                 help="Total rated output of the solar panels.",
             )
 
-            panel_options = ["Monocrystalline", "Polycrystalline", "TOPCon"]
+            panel_options = [
+                "Monocrystalline",
+                "Polycrystalline",
+                "TOPCon",
+            ]
+
+            saved_panel = saved_cost.get(
+                "panel_type",
+                "Monocrystalline",
+            )
 
             panel_type = st.selectbox(
                 "Solar panel type",
                 panel_options,
-                index=panel_options.index(
-                    saved_cost.get("panel_type", "Monocrystalline")
-                ),
-                help=(
-                    "Monocrystalline: efficient and common for homes. "
-                    "Polycrystalline: lower cost, slightly lower efficiency. "
-                    "TOPCon: newer high-efficiency cell design."
-                ),
+                index=panel_options.index(saved_panel),
             )
 
         with col2:
-            inverter_options = ["On-Grid", "Off-Grid", "Hybrid"]
+
+            inverter_options = [
+                "On-Grid",
+                "Off-Grid",
+                "Hybrid",
+            ]
+
+            saved_inverter = saved_cost.get(
+                "inverter_type",
+                "On-Grid",
+            )
 
             inverter_type = st.selectbox(
                 "Inverter type",
                 inverter_options,
-                index=inverter_options.index(
-                    saved_cost.get("inverter_type", "On-Grid")
-                ),
-                help=(
-                    "On-Grid: connected to the grid, no batteries. "
-                    "Off-Grid: runs on batteries only. "
-                    "Hybrid: grid-connected with battery backup."
-                ),
+                index=inverter_options.index(saved_inverter),
             )
 
-            installation_options = ["Residential", "Commercial", "Industrial"]
+            installation_options = [
+                "Residential",
+                "Commercial",
+                "Industrial",
+            ]
 
             default_installation = PROPERTY_TO_INSTALLATION.get(
-                site_info.get("property_type"), "Residential"
+                site_info.get("property_type"),
+                "Residential",
+            )
+
+            saved_installation = saved_cost.get(
+                "installation_type",
+                default_installation,
             )
 
             installation_type = st.selectbox(
                 "Installation type",
                 installation_options,
-                index=installation_options.index(
-                    saved_cost.get("installation_type", default_installation)
-                ),
+                index=installation_options.index(saved_installation),
             )
 
     st.write("")
 
     section_heading(
-        "Estimated cost",
-        "The breakdown will be calculated once equipment pricing is connected.",
+        "Equipment and market pricing",
+        "Illustrative rates for the quotation interface. Replace with the Excel/RAG pricing database.",
     )
 
     with st.container(border=True):
+
         st.markdown(
-            badge("Pricing not connected yet", "pending"),
+            badge("Sample rates — not live market prices", "pending"),
             unsafe_allow_html=True,
         )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            panel_rate = st.number_input(
+                "Panel and equipment rate (Rs. per kW)",
+                min_value=0,
+                value=110000,
+                step=5000,
+                key="panel_rate",
+            )
+
+            inverter_rate = st.number_input(
+                "Inverter cost (Rs.)",
+                min_value=0,
+                value=120000,
+                step=5000,
+                key="inverter_rate",
+            )
+
+        with col2:
+            structure_rate = st.number_input(
+                "Mounting structure rate (Rs. per kW)",
+                min_value=0,
+                value=15000,
+                step=1000,
+                key="structure_rate",
+            )
+
+            installation_rate = st.number_input(
+                "Installation rate (Rs. per kW)",
+                min_value=0,
+                value=12000,
+                step=1000,
+                key="installation_rate",
+            )
+
+    equipment_cost = capacity * panel_rate
+    structure_cost = capacity * structure_rate
+    installation_cost = capacity * installation_rate
+    inverter_cost = inverter_rate
+
+    total_cost = (
+        equipment_cost
+        + structure_cost
+        + installation_cost
+        + inverter_cost
+    )
+
+    st.write("")
+
+    section_heading(
+        "Estimated installation quotation",
+        "A sample itemized quotation based on the selected configuration.",
+    )
+
+    with st.container(border=True):
+
+        st.markdown(
+            badge("Illustrative quotation", "pending"),
+            unsafe_allow_html=True,
+        )
+
         st.write("")
 
         col1, col2, col3 = st.columns(3)
 
-        col1.metric("Equipment", "—")
-        col2.metric("Installation", "—")
-        col3.metric("Total estimate", "—")
+        col1.metric(
+            "Equipment cost",
+            f"Rs. {equipment_cost:,.0f}",
+        )
+
+        col2.metric(
+            "Installation cost",
+            f"Rs. {installation_cost:,.0f}",
+        )
+
+        col3.metric(
+            "Total estimate",
+            f"Rs. {total_cost:,.0f}",
+        )
+
+        st.divider()
+
+        quotation_df = pd.DataFrame({
+            "Item": [
+                "Solar panels and equipment",
+                "Inverter",
+                "Mounting structure",
+                "Installation and labour",
+            ],
+            "Configuration": [
+                f"{capacity:.2f} kW — {panel_type}",
+                inverter_type,
+                f"{capacity:.2f} kW system",
+                installation_type,
+            ],
+            "Estimated cost (Rs.)": [
+                equipment_cost,
+                inverter_cost,
+                structure_cost,
+                installation_cost,
+            ],
+        })
+
+        st.dataframe(
+            quotation_df,
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "Estimated cost (Rs.)": st.column_config.NumberColumn(
+                    format="Rs. %.2f"
+                )
+            },
+        )
+
+        st.divider()
+
+        st.markdown(
+            f"### Total estimated quotation: Rs. {total_cost:,.0f}"
+        )
+
+        st.caption(
+            "This is a frontend demonstration using editable sample rates. "
+            "It is not a supplier quotation or live market-price result."
+        )
 
     st.write("")
 
-    if st.button("Save system requirements", type="primary", **BTN_FULL):
+    if st.button(
+        "Save system requirements",
+        type="primary",
+        **BTN_FULL,
+    ):
+
         if capacity <= 0:
             st.error("Enter a system capacity greater than 0 kW.")
+
         else:
+
             ss["cost_requirements"] = {
                 "capacity": capacity,
                 "panel_type": panel_type,
                 "inverter_type": inverter_type,
                 "installation_type": installation_type,
+                "total_cost": total_cost,
             }
 
-            st.success("System requirements saved.")
+            st.success(
+                "System requirements and quotation saved successfully."
+            )
 
-    nav_row(back="Solar Prediction")
+    nav_row(
+        back="Solar Prediction",
+    )
 
 
 # =========================================================
@@ -1265,4 +1953,9 @@ elif page == "Cost Estimation":
 # =========================================================
 
 st.write("")
-st.caption("SolarAI provides planning estimates only. Figures are not a quotation.")
+
+st.caption(
+    "SolarAI provides preliminary solar planning information. "
+    "Displayed assessment, prediction and quotation figures are "
+    "demonstration values for the frontend prototype."
+)
