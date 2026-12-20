@@ -467,8 +467,11 @@ hr {
 # =========================================================
 
 ss.setdefault("page", "Home")
+ss.setdefault("page_navigation", ss["page"])
 ss.setdefault("site_info", {})
 ss.setdefault("customer_name", ss["site_info"].get("customer_name", ""))
+ss.setdefault("customer_name_input", ss["customer_name"])
+ss.setdefault("home_name_error", False)
 ss.setdefault("cost_requirements", {})
 
 
@@ -516,13 +519,36 @@ INSTALLATION_RATE_PER_KW = 12000
 # =========================================================
 
 def navigate(target):
+    """Update both the app's page value and the sidebar radio value."""
     ss["page"] = target
+    ss["page_navigation"] = target
+
+
+def sync_page_from_navigation():
+    """Called by the sidebar radio before the app reruns."""
+    ss["page"] = ss["page_navigation"]
+
+
+def start_assessment():
+    """Validate the customer name and navigate from the Home page."""
+    customer_name = ss.get("customer_name_input", "").strip()
+
+    if not customer_name:
+        ss["home_name_error"] = True
+        return
+
+    ss["home_name_error"] = False
+    ss["customer_name"] = customer_name
+    navigate("Site Assessment")
 
 
 def reset_data():
     ss["site_info"] = {}
     ss["customer_name"] = ""
+    ss["customer_name_input"] = ""
+    ss["home_name_error"] = False
     ss["cost_requirements"] = {}
+    ss["prediction_viewed"] = False
 
 
 def workflow_progress():
@@ -696,7 +722,8 @@ st.sidebar.write("")
 page = st.sidebar.radio(
     "Navigation",
     PAGES,
-    key="page",
+    key="page_navigation",
+    on_change=sync_page_from_navigation,
     label_visibility="collapsed",
 )
 
@@ -769,23 +796,18 @@ if page == "Home":
 
             customer_name = st.text_input(
                 "Customer Name",
-                key="customer_name",
+                key="customer_name_input",
                 placeholder="Enter your full name",
             )
-
-            if st.button(
+            st.button(
                 "Start site assessment",
                 type="primary",
                 key="hero_start",
-            ):
+                on_click=start_assessment,
+            )
 
-                if not customer_name.strip():
-                    st.error("Please enter your name before starting.")
-
-                else:
-                    ss["customer_name"] = customer_name.strip()
-                    ss["page"] = "Site Assessment"
-                    st.rerun()
+            if ss.get("home_name_error", False):
+                st.error("Please enter your name before starting.")
 
         with col2:
 
